@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS2 Tracker</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --bg2:#09101d;
+      --panel:rgba(13, 19, 33, .82);
+      --panel-2:rgba(16, 25, 44, .9);
+      --stroke:rgba(160, 188, 255, .14);
+      --stroke-2:rgba(255,255,255,.08);
+      --text:#eef3ff;
+      --muted:rgba(238,243,255,.68);
+      --muted-2:rgba(238,243,255,.48);
+      --blue:#6ea3ff;
+      --blue-2:#3d6cff;
+      --green:#44d39a;
+      --red:#ff6f7d;
+      --gold:#f4c96f;
+      --shadow:0 20px 60px rgba(0,0,0,.42);
+      --radius:24px;
+      --radius-sm:18px;
+      --blur:blur(18px);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      color:var(--text);
+      font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(77,113,255,.26), transparent 28%),
+        radial-gradient(circle at 80% 0%, rgba(58,216,160,.12), transparent 22%),
+        linear-gradient(180deg, #060b16 0%, #040713 100%);
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(transparent 0 96%, rgba(255,255,255,.03) 96% 100%),
+        linear-gradient(90deg, transparent 0 96%, rgba(255,255,255,.03) 96% 100%);
+      background-size:32px 32px;
+      mask:linear-gradient(180deg, rgba(0,0,0,.5), transparent 22%);
+      opacity:.4;
+    }
+    .wrap{
+      max-width:1520px;
+      margin:0 auto;
+      padding:28px;
+    }
+    .hero{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:20px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .pill{
+      width:fit-content;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(110,163,255,.18);
+      background:linear-gradient(180deg, rgba(82,119,255,.16), rgba(82,119,255,.06));
+      color:#bcd0ff;
+      letter-spacing:.16em;
+      font-size:11px;
+      font-weight:800;
+      text-transform:uppercase;
+      box-shadow:0 10px 30px rgba(61,108,255,.10);
+    }
+    h1{
+      margin:0;
+      font-size:clamp(2rem,4vw,4.2rem);
+      line-height:1.02;
+      letter-spacing:-.04em;
+    }
+    .sub{
+      max-width:760px;
+      color:var(--muted);
+      font-size:15px;
+    }
+    .actions{
+      display:flex;
+      flex-direction:column;
+      align-items:flex-end;
+      gap:10px;
+      min-width:260px;
+    }
+    .btn{
+      border:0;
+      padding:12px 16px;
+      border-radius:16px;
+      background:linear-gradient(180deg, #6ea3ff, #3d6cff);
+      color:white;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 16px 36px rgba(61,108,255,.24);
+      transition:.2s ease;
+    }
+    .btn:hover{transform:translateY(-1px)}
+    .file{
+      max-width:260px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      color:var(--muted-2);
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--stroke-2);
+      padding:10px 12px;
+      border-radius:999px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:14px;
+      margin-bottom:14px;
+    }
+    .card{
+      padding:18px;
+      border-radius:22px;
+      background:linear-gradient(180deg, rgba(17,24,40,.92), rgba(9,13,23,.96));
+      border:1px solid var(--stroke);
+      box-shadow:var(--shadow);
+      backdrop-filter:var(--blur);
+    }
+    .card label{
+      display:block;
+      color:var(--muted-2);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-size:11px;
+      margin-bottom:10px;
+    }
+    .card strong{
+      display:block;
+      font-size:28px;
+      line-height:1;
+      margin-bottom:8px;
+    }
+    .card span{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:340px minmax(0,1fr) 330px;
+      gap:14px;
+      align-items:start;
+    }
+
+    .panel{
+      border-radius:26px;
+      background:var(--panel);
+      border:1px solid var(--stroke);
+      box-shadow:var(--shadow);
+      backdrop-filter:var(--blur);
+      overflow:hidden;
+    }
+    .panel-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:18px 18px 14px;
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .panel-head h2,
+    .panel-head h3{
+      margin:0;
+      font-size:16px;
+      letter-spacing:-.02em;
+    }
+    .panel-head small{color:var(--muted-2)}
+
+    .left, .right{padding-bottom:18px}
+    .list{
+      padding:14px 14px 0;
+      display:grid;
+      gap:12px;
+    }
+    .match{
+      width:100%;
+      text-align:left;
+      padding:16px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.06);
+      background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      color:inherit;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .match:hover,.match.active{
+      transform:translateY(-1px);
+      border-color:rgba(110,163,255,.28);
+      background:linear-gradient(180deg, rgba(61,108,255,.18), rgba(255,255,255,.03));
+    }
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+    .match .title{
+      font-size:14px;
+      font-weight:800;
+    }
+    .match .title span{
+      color:var(--muted-2);
+      font-weight:600;
+    }
+    .tag{
+      padding:5px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+    }
+    .win{background:rgba(68,211,154,.12); color:#74f0bf}
+    .loss{background:rgba(255,111,125,.12); color:#ff9aa4}
+    .meta{
+      margin-top:8px;
+      color:var(--muted-2);
+      font-size:12px;
+    }
+    .grid4{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      margin-top:14px;
+    }
+    .grid4 div{
+      padding:10px;
+      border-radius:14px;
+      background:rgba(255,255,255,.04);
+    }
+    .grid4 small{display:block;color:var(--muted-2);font-size:11px;margin-bottom:4px}
+    .grid4 b{font-size:16px}
+
+    .mini{
+      margin:14px 14px 0;
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .focus{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+    }
+    .focus small,
+    .sum small{
+      display:block;
+      color:var(--muted-2);
+      margin-bottom:5px;
+    }
+    .focus strong,
+    .sum strong{font-size:16px}
+
+    .center{
+      padding-bottom:18px;
+      min-height:850px;
+    }
+    .video-shell{
+      margin:14px 14px 0;
+      border-radius:22px;
+      overflow:hidden;
+      min-height:420px;
+      background:
+        radial-gradient(circle at top, rgba(110,163,255,.2), transparent 28%),
+        linear-gradient(180deg, rgba(15,21,37,.96), rgba(8,11,18,.98));
+      border:1px solid rgba(110,163,255,.14);
+    }
+    video{
+      display:block;
+      width:100%;
+      height:420px;
+      object-fit:contain;
+      background:#000;
+    }
+    .placeholder{
+      height:420px;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:28px;
+    }
+    .play{
+      width:88px;
+      height:88px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      font-size:28px;
+      font-weight:900;
+      color:#fff;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.08);
+      margin:0 auto 14px;
+    }
+    .placeholder h3{margin:0 0 8px;font-size:22px}
+    .placeholder p{margin:0;color:var(--muted);max-width:540px}
+
+    .chapters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      padding:14px;
+    }
+    .chip{
+      flex:1 1 220px;
+      text-align:left;
+      border:1px solid rgba(255,255,255,.07);
+      background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      color:inherit;
+      border-radius:18px;
+      padding:14px;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+    .chip:hover,.chip.active{
+      border-color:rgba(110,163,255,.28);
+      transform:translateY(-1px);
+      background:linear-gradient(180deg, rgba(61,108,255,.18), rgba(255,255,255,.03));
+    }
+    .chip .type{
+      display:inline-flex;
+      padding:4px 8px;
+      border-radius:999px;
+      background:rgba(110,163,255,.13);
+      color:#bed0ff;
+      font-size:11px;
+      letter-spacing:.1em;
+      margin-bottom:8px;
+      font-weight:800;
+    }
+    .chip strong{
+      display:block;
+      font-size:14px;
+      margin-bottom:4px;
+    }
+    .chip small{
+      color:var(--muted-2);
+      line-height:1.5;
+      display:block;
+    }
+
+    .builder{
+      padding:0 14px 14px;
+    }
+    .form{
+      display:grid;
+      grid-template-columns:1.1fr .55fr 1fr auto;
+      gap:10px;
+    }
+    .form input{
+      width:100%;
+      border-radius:14px;
+      padding:14px;
+      outline:none;
+      border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.04);
+      color:#f5f8ff;
+    }
+    .form input::placeholder{color:rgba(238,243,255,.38)}
+    .save{
+      border:0;
+      border-radius:14px;
+      padding:14px 18px;
+      background:linear-gradient(180deg, #6ea3ff, #3d6cff);
+      color:#fff;
+      font-weight:800;
+      cursor:pointer;
+      box-shadow:0 14px 30px rgba(48,92,225,.32);
+    }
+
+    .right{
+      display:grid;
+      gap:14px;
+      padding-bottom:18px;
+    }
+    .sum-wrap{
+      padding:14px;
+      display:grid;
+      gap:12px;
+    }
+    .sum{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.05);
+    }
+    .sum span{
+      display:block;
+      margin-top:4px;
+      color:var(--muted-2);
+      font-size:12px;
+    }
+    .chart{
+      padding:16px;
+      border-radius:20px;
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.05);
+      margin:0 14px 14px;
+    }
+    .bars{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:10px;
+      height:180px;
+      margin-top:14px;
+    }
+    .barwrap{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:8px;
+      height:100%;
+    }
+    .bar{
+      width:100%;
+      max-width:40px;
+      border-radius:999px 999px 10px 10px;
+      background:linear-gradient(180deg, #98c0ff, #4c77ff);
+      box-shadow:0 12px 24px rgba(69,113,255,.22);
+      margin-top:auto;
+    }
+    .barwrap small{color:var(--muted-2)}
+
+    @media (max-width:1280px){
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .layout{grid-template-columns:1fr}
+      .hero{flex-direction:column}
+      .actions{align-items:flex-start}
+    }
+    @media (max-width:760px){
+      .wrap{padding:16px}
+      .stats{grid-template-columns:1fr}
+      .form{grid-template-columns:1fr}
+      video,.placeholder{height:280px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="brand">
+        <div class="pill">CS2 TRACKER</div>
+        <h1>Premium tracker-style dashboard</h1>
+        <div class="sub">
+          Clean dark UI inspired by modern CS2 stat platforms. Match cards, stats, highlight chapters and video viewing in one place.
+        </div>
+      </div>
+      <div class="actions">
+        <label class="btn" style="display:inline-flex;align-items:center;gap:10px;">
+          Upload video
+          <input id="fileInput" type="file" accept="video/mp4,video/webm,video/quicktime" hidden>
+        </label>
+        <div id="fileName" class="file">No video loaded</div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="card"><label>Win rate</label><strong>75%</strong><span>Last 4 matches</span></div>
+      <div class="card"><label>K/D</label><strong>1.24</strong><span>Kills / deaths combined</span></div>
+      <div class="card"><label>ADR</label><strong>96</strong><span>Average damage per round</span></div>
+      <div class="card"><label>HS %</label><strong>42%</strong><span>Headshot rate</span></div>
+      <div class="card"><label>Matches</label><strong>4</strong><span>Tracked games</span></div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel left">
+        <div class="panel-head">
+          <h2>Recent matches</h2>
+          <small>Tracker view</small>
+        </div>
+        <div class="list" id="matchList"></div>
+        <div class="mini">
+          <div class="panel-head" style="padding:0 0 12px;">
+            <h3>Match focus</h3>
+            <small id="focusMap">Mirage</small>
+          </div>
+          <div class="focus">
+            <div><small>Opponent</small><strong id="focusOpp">Spirit</strong></div>
+            <div><small>Score</small><strong id="focusScore">13-9</strong></div>
+            <div><small>HS%</small><strong id="focusHs">42%</strong></div>
+            <div><small>ADR</small><strong id="focusAdr">98</strong></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel center">
+        <div class="panel-head">
+          <h2>Highlight player</h2>
+          <small id="videoStatus">Upload an MP4 to play clips</small>
+        </div>
+
+        <div class="video-shell">
+          <div id="videoWrap" class="placeholder">
+            <div>
+              <div class="play">▶</div>
+              <h3>No video loaded yet</h3>
+              <p>Upload your CS2 highlight video. Then click chapters to jump to custom moments.</p>
+            </div>
+          </div>
+          <video id="video" controls playsinline style="display:none"></video>
+        </div>
+
+        <div class="chapters" id="chapterRow"></div>
+
+        <div class="builder">
+          <div class="panel-head" style="padding:0 0 12px;">
+            <h3>Add custom highlight</h3>
+            <small>Timestamp in seconds</small>
+          </div>
+          <div class="form">
+            <input id="titleInput" placeholder="Highlight title" />
+            <input id="timeInput" placeholder="Time (e.g. 94)" inputmode="numeric" />
+            <input id="noteInput" placeholder="Short note" />
+            <button class="save" id="saveBtn">Save marker</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel right">
+        <div class="panel-head">
+          <h2>Tracker summary</h2>
+          <small>Scope-style layout</small>
+        </div>
+        <div class="sum-wrap">
+          <div class="sum"><small>Premier rating</small><strong>16,820</strong><span>+212 this week</span></div>
+          <div class="sum"><small>Most played</small><strong>Mirage</strong><span>68% win rate</span></div>
+          <div class="sum"><small>Best role</small><strong>Entry + lurk</strong><span>Based on recent matches</span></div>
+          <div class="sum"><small>Favorite weapon</small><strong>AK-47</strong><span>1.24 K/D on rifle rounds</span></div>
+        </div>
+        <div class="chart">
+          <div class="panel-head" style="padding:0 0 12px;">
+            <h3>Round impact</h3>
+            <small>last 4 games</small>
+          </div>
+          <div class="bars">
+            <div class="barwrap"><div class="bar" style="height:72%"></div><small>G1</small></div>
+            <div class="barwrap"><div class="bar" style="height:54%"></div><small>G2</small></div>
+            <div class="barwrap"><div class="bar" style="height:88%"></div><small>G3</small></div>
+            <div class="barwrap"><div class="bar" style="height:63%"></div><small>G4</small></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const matches = [
+      {
+        id: "m1",
+        opponent: "Spirit",
+        map: "Mirage",
+        result: "W",
+        score: "13-9",
+        date: "Today",
+        kills: 24,
+        deaths: 16,
+        assists: 6,
+        adr: 98,
+        hs: 42,
+      },
+      {
+        id: "m2",
+        opponent: "Navi",
+        map: "Inferno",
+        result: "L",
+        score: "10-13",
+        date: "Yesterday",
+        kills: 19,
+        deaths: 20,
+        assists: 5,
+        adr: 84,
+        hs: 38,
+      },
+      {
+        id: "m3",
+        opponent: "Faze",
+        map: "Ancient",
+        result: "W",
+        score: "13-6",
+        date: "2 days ago",
+        kills: 28,
+        deaths: 12,
+        assists: 4,
+        adr: 112,
+        hs: 47,
+      },
+      {
+        id: "m4",
+        opponent: "G2",
+        map: "Nuke",
+        result: "W",
+        score: "13-11",
+        date: "3 days ago",
+        kills: 22,
+        deaths: 18,
+        assists: 7,
+        adr: 91,
+        hs: 40,
+      },
+    ];
+
+    const highlights = {
+      m1: [
+        { id: "h1", title: "1v3 clutch", time: 84, note: "Retake on B site", type: "CLUTCH" },
+        { id: "h2", title: "4K hold", time: 212, note: "A ramp defense", type: "4K" },
+        { id: "h3", title: "Entry double", time: 368, note: "Fast palace entry", type: "ENTRY" },
+      ],
+      m2: [
+        { id: "h4", title: "Opening pick", time: 47, note: "Long range headshot", type: "PICK" },
+        { id: "h5", title: "1v2 clutch", time: 301, note: "Late round save attempt", type: "CLUTCH" },
+      ],
+      m3: [
+        { id: "h6", title: "ACE", time: 130, note: "Clean site clear", type: "ACE" },
+        { id: "h7", title: "4K spray", time: 257, note: "Post-plant control", type: "4K" },
+      ],
+      m4: [
+        { id: "h8", title: "Entry frag", time: 55, note: "Utility-assisted push", type: "ENTRY" },
+        { id: "h9", title: "3K round end", time: 402, note: "Retake cleanup", type: "CUSTOM" },
+      ],
+    };
+
+    let selectedMatchId = "m1";
+    let customHighlights = [];
+    let activeHighlightId = null;
+
+    const matchList = document.getElementById("matchList");
+    const chapterRow = document.getElementById("chapterRow");
+    const fileInput = document.getElementById("fileInput");
+    const fileName = document.getElementById("fileName");
+    const video = document.getElementById("video");
+    const videoWrap = document.getElementById("videoWrap");
+    const videoStatus = document.getElementById("videoStatus");
+    const titleInput = document.getElementById("titleInput");
+    const timeInput = document.getElementById("timeInput");
+    const noteInput = document.getElementById("noteInput");
+    const saveBtn = document.getElementById("saveBtn");
+
+    const focusOpp = document.getElementById("focusOpp");
+    const focusMap = document.getElementById("focusMap");
+    const focusScore = document.getElementById("focusScore");
+    const focusHs = document.getElementById("focusHs");
+    const focusAdr = document.getElementById("focusAdr");
+
+    function fmtTime(s){
+      const m = Math.floor(s / 60);
+      const sec = String(Math.floor(s % 60)).padStart(2, "0");
+      return `${m}:${sec}`;
+    }
+
+    function renderMatches(){
+      matchList.innerHTML = "";
+      matches.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = `match ${m.id === selectedMatchId ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="row">
+            <div class="title">${m.opponent} <span>• ${m.map}</span></div>
+            <div class="tag ${m.result === "W" ? "win" : "loss"}">${m.result}</div>
+          </div>
+          <div class="row meta">
+            <span>${m.date}</span>
+            <span>${m.score}</span>
+          </div>
+          <div class="grid4">
+            <div><small>K</small><b>${m.kills}</b></div>
+            <div><small>D</small><b>${m.deaths}</b></div>
+            <div><small>A</small><b>${m.assists}</b></div>
+            <div><small>ADR</small><b>${m.adr}</b></div>
+          </div>
+        `;
+        btn.onclick = () => {
+          selectedMatchId = m.id;
+          customHighlights = [];
+          activeHighlightId = null;
+          renderAll();
+        };
+        matchList.appendChild(btn);
+      });
+    }
+
+    function getSelectedMatch(){
+      return matches.find(m => m.id === selectedMatchId) || matches[0];
+    }
+
+    function getAllHighlights(){
+      return [...(highlights[selectedMatchId] || []), ...customHighlights]
+        .sort((a,b) => a.time - b.time);
+    }
+
+    function renderChapters(){
+      chapterRow.innerHTML = "";
+      const list = getAllHighlights();
+      if (!list.length){
+        chapterRow.innerHTML = `<div style="padding:14px;border-radius:16px;background:rgba(255,255,255,.04);color:rgba(238,243,255,.68)">No highlights yet. Add one below, or switch to another match.</div>`;
+        return;
+      }
+      list.forEach(h => {
+        const btn = document.createElement("button");
+        btn.className = `chip ${activeHighlightId === h.id ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="type">${h.type}</div>
+          <strong>${h.title}</strong>
+          <small>${fmtTime(h.time)} • ${h.note}</small>
+        `;
+        btn.onclick = () => {
+          activeHighlightId = h.id;
+          if (video.src){
+            video.currentTime = h.time;
+            video.play().catch(()=>{});
+          }
+          renderChapters();
+        };
+        chapterRow.appendChild(btn);
+      });
+    }
+
+    function renderFocus(){
+      const m = getSelectedMatch();
+      focusOpp.textContent = m.opponent;
+      focusMap.textContent = m.map;
+      focusScore.textContent = m.score;
+      focusHs.textContent = `${m.hs}%`;
+      focusAdr.textContent = m.adr;
+    }
+
+    function renderAll(){
+      renderMatches();
+      renderChapters();
+      renderFocus();
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      video.src = url;
+      videoWrap.style.display = "none";
+      video.style.display = "block";
+      fileName.textContent = file.name;
+      videoStatus.textContent = "Uploaded video ready";
+      renderAll();
+    });
+
+    saveBtn.addEventListener("click", () => {
+      const title = titleInput.value.trim();
+      const time = Number(timeInput.value);
+      const note = noteInput.value.trim() || "Custom marker";
+      if (!title || Number.isNaN(time) || time < 0) return;
+
+      customHighlights.push({
+        id: `${selectedMatchId}-${crypto.randomUUID()}`,
+        title,
+        time,
+        note,
+        type: "CUSTOM"
+      });
+
+      titleInput.value = "";
+      timeInput.value = "";
+      noteInput.value = "";
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
